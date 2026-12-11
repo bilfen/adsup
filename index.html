@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad's Up 3D Design Animation</title>
+<meta name="description" content="Turn a picture of your invention into a product advertisement video: choose the shots, write the captions, add a name and slogan, and download the video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly design studio for young inventors, polished like a product launch (no-account edition)
+   IDEA: a showroom kiosk: the design sits on a lit stage, controls on a side panel
+   PICTURE: the 4:5 video stage, the student's design on it, playing the ad
+   COLOUR and TYPE: appliance blue-grey ground, ink navy, candy pink accent; Luckiest Guy + Kalam marker + Atkinson Hyperlegible
+   LAYOUT: title on top; stage left, three numbered steps right; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#dde5ee,#161c28);--card:light-dark(#ffffff,#222b3b);--ink:light-dark(#2b3a55,#eef2f8);--soft:light-dark(#5d6b82,#a9b5c8);--acc:#ef6f8f;--acc2:light-dark(#3d7cc9,#7fb0ee);--line:light-dark(#2b3a5526,#ffffff1f);--field:light-dark(#f3f6fa,#1a2130)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+h1{font:400 clamp(32px,4.6vw,48px)/1.1 "Luckiest Guy",system-ui,sans-serif;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1 span{color:var(--acc)}
+.sub{margin:8px 0 0;color:var(--soft);max-width:58ch}
+.credits{display:flex;align-items:center;gap:10px;background:var(--card);padding:10px 18px;border-radius:999px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.dots{display:flex;gap:6px}.dot{width:18px;height:18px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}.dot.used{background:transparent;opacity:.35}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{position:relative;aspect-ratio:4/5;max-height:78vh;margin-inline:auto;width:100%;background:#1b2231;border:6px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 12px 0 var(--line)}
+.stage canvas,.stage video{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage video{display:none;background:#000}.stage.done video{display:block}
+.drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e9eef6;padding:24px;cursor:pointer;background:radial-gradient(circle at 50% 35%,#2f3b55,#1b2231 70%)}
+.drop b{font:700 clamp(24px,3.2vw,32px)/1.15 Kalam,sans-serif;display:block;margin:12px 0 6px}
+.drop svg{width:72px;height:72px}
+.drop.over{outline:5px dashed var(--acc);outline-offset:-18px}.drop[hidden]{display:none}
+.bar{position:absolute;left:0;bottom:0;height:7px;background:var(--acc);width:0}
+.steps{display:grid;gap:16px}
+.step{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 4px 0 var(--line)}
+h2{font:700 22px/1.2 Kalam,sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);font-size:16px}
+label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+input[type=text]{width:100%;font:400 16px "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+input[type=text]:focus{outline:none;border-color:var(--acc2)}
+.count{float:right;font-weight:600;color:var(--soft);font-size:13px}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
+.btn{font:400 20px/1 "Luckiest Guy",sans-serif;letter-spacing:.03em;min-height:52px;padding:10px 22px;border-radius:14px;border:3px solid var(--ink);background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--ink);width:100%}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.row .btn{flex:1 1 170px;width:auto}
+button:focus-visible,.drop:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+.msg{margin-top:12px;font-weight:800;min-height:1.5em}.msg.err{color:#d9415f}
+#plan label{margin-top:12px}
+.note{font-size:13px;color:var(--soft);margin-top:22px;max-width:80ch}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stage{max-height:none}}
+.stage.pick canvas{cursor:crosshair}
+.shot{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px}
+.shot .num{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700}
+.shot input{min-height:44px}
+.shot select{font:600 15px "Atkinson Hyperlegible",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--field);color:var(--ink);padding:0 8px}
+.x{grid-column:3;justify-self:end;background:none;border:0;color:var(--soft);font-weight:700;cursor:pointer;min-height:36px;text-decoration:underline}
+.shot .zrow{grid-column:2 / 4;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.empty{margin-top:10px;padding:14px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <h1>Ad's Up <span>3D Design</span> Animation</h1>
+      <p class="sub">Upload your invention, choose the shots, write your captions, name and slogan, and turn it into a product advertisement video.</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="stage" id="stage">
+      <canvas id="cv" width="1080" height="1350" aria-label="Your design. Tap it to add a shot."></canvas>
+      <video id="vid" controls playsinline loop></video>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload your design">
+        <div>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="40" rx="6"/><circle cx="24" cy="26" r="5"/><path d="M8 44l14-12 10 8 8-6 16 12"/></svg>
+          <b>Drop your design here</b>or tap to choose a picture<br><small>A 3D render or a clear photo of your drawing works best</small>
+        </div>
+      </div>
+      <div class="bar" id="bar"></div>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+
+    <section class="steps">
+      <div class="step">
+        <h2><span class="n">1</span>Upload your design</h2>
+        <p class="hint">Use a picture of your invention. Crop out the table or the edges of the worksheet if you can.</p>
+        <div class="row"><button class="btn ghost" id="pick">Choose a picture</button></div>
+      </div>
+      <div class="step">
+        <h2><span class="n">2</span>Name and slogan</h2>
+        <label for="pname">Product name <span class="count" id="c1">0/30</span></label>
+        <input type="text" id="pname" maxlength="30" placeholder="e.g. Combine Machine" autocomplete="off">
+        <label for="slogan">Slogan <span class="count" id="c2">0/70</span></label>
+        <input type="text" id="slogan" maxlength="70" placeholder="e.g. The perfect outfit, every single day." autocomplete="off">
+        <label for="hook">Opening line <span class="count" id="c3">0/60</span></label>
+        <input type="text" id="hook" maxlength="60" placeholder="e.g. Can't decide what to wear?" autocomplete="off">
+        <p class="hint">The opening line shows over your whole design. The name and slogan appear on the last scene.</p>
+      </div>
+      <div class="step">
+        <h2><span class="n">3</span>Choose your shots</h2>
+        <p class="hint">Tap the picture on the parts you want the camera to zoom in on, in the order you want them. Add 1 to 5 shots and write a caption for each.</p>
+        <div id="shots"></div>
+      </div>
+      <div class="step">
+        <h2><span class="n">4</span>Make your ad</h2>
+        <button class="btn" id="go" disabled>Generate video</button>
+        <div class="row"><button class="btn ghost" id="dl" hidden>Download video</button></div>
+        <div class="msg" id="msg" aria-live="polite">Upload a picture to begin.</div>
+      </div>
+    </section>
+  </div>
+  <p class="note">Everything happens in your browser: your picture is not uploaded anywhere. Keep this tab open while the video records. You can make as many videos as you like.</p>
+</main>
+
+<script>
+{
+const OW=1080, OH=1350, AR=OW/OH, MAXS=5;
+const ZOOMS=[["1.6","Wide"],["2.1","Close"],["2.7","Very close"]];
+const $=id=>document.getElementById(id);
+const cv=$("cv"), ctx=cv.getContext("2d");
+let img=null, bgc=null, busy=false, videoBlob=null, videoUrl="", videoExt="webm", raf=0, shots=[];
+
+function say(t,err){$("msg").textContent=t;$("msg").classList.toggle("err",!!err)}
+const nameV=()=>$("pname").value.trim(), sloganV=()=>$("slogan").value.trim(), hookV=()=>$("hook").value.trim();
+function ready(){return img&&nameV()&&sloganV()&&shots.length}
+function status(){
+  if(busy)return;
+  if(!img)say("Upload a picture to begin.");
+  else if(!nameV()||!sloganV())say("Type your product name and slogan.");
+  else if(!shots.length)say("Tap the picture to add your first shot.");
+  else say("Ready! Press Generate video.");
+}
+function renderCredits(){$("go").disabled=busy||!ready()}
+const DR="adsup-gh-draft-v1";
+
+/* ---------- inputs ---------- */
+try{const d=JSON.parse(localStorage.getItem(DR)||"{}");$("pname").value=d.n||"";$("slogan").value=d.s||"";$("hook").value=d.h||""}catch(e){}
+function onType(){
+  $("c1").textContent=$("pname").value.length+"/30";$("c2").textContent=$("slogan").value.length+"/70";$("c3").textContent=$("hook").value.length+"/60";
+  try{localStorage.setItem(DR,JSON.stringify({n:$("pname").value,s:$("slogan").value,h:$("hook").value}))}catch(e){}
+  backToEdit();renderCredits();status();
+}
+for(const id of["pname","slogan","hook"])$(id).oninput=onType;
+
+/* ---------- upload ---------- */
+const drop=$("drop");
+drop.onclick=()=>$("file").click();$("pick").onclick=()=>{if(!busy)$("file").click()};
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)load(f)};
+$("file").onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value=""};
+function load(file){
+  if(busy)return;
+  if(!file.type.startsWith("image/")){say("That file is not a picture.",1);return}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,2400/Math.max(im.width,im.height));
+    img=document.createElement("canvas");img.width=Math.round(im.width*k);img.height=Math.round(im.height*k);
+    img.getContext("2d").drawImage(im,0,0,img.width,img.height);URL.revokeObjectURL(url);
+    bgc=document.createElement("canvas");bgc.width=OW/4;bgc.height=OH/4;const g=bgc.getContext("2d");
+    const s=Math.max(bgc.width/img.width,bgc.height/img.height);g.filter="blur(6px)";
+    g.drawImage(img,(bgc.width-img.width*s)/2,(bgc.height-img.height*s)/2,img.width*s,img.height*s);
+    drop.hidden=true;shots=[];renderShots();backToEdit(true);renderCredits();status();
+  };
+  im.onerror=()=>say("This picture could not be opened.",1);
+  im.src=url;
+}
+
+/* ---------- drawing ---------- */
+const FULL=()=>{const vw=Math.max(img.width,img.height*AR)*1.04;return{cx:img.width/2,cy:img.height/2,vw}};
+function view(c){
+  let{cx,cy,vw}=c;const vh=vw/AR;
+  if(vw<=img.width)cx=Math.min(Math.max(cx,vw/2),img.width-vw/2);else cx=img.width/2;
+  if(vh<=img.height)cy=Math.min(Math.max(cy,vh/2),img.height-vh/2);else cy=img.height/2;
+  const s=OW/vw;
+  ctx.fillStyle="#1b2231";ctx.fillRect(0,0,OW,OH);
+  ctx.drawImage(bgc,0,0,OW,OH);ctx.fillStyle="rgba(20,26,40,.35)";ctx.fillRect(0,0,OW,OH);
+  ctx.save();ctx.translate(OW/2,OH/2);ctx.scale(s,s);ctx.translate(-cx,-cy);
+  ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=vw>img.width?40/s:0;
+  ctx.drawImage(img,0,0);ctx.restore();
+  const v=ctx.createRadialGradient(OW/2,OH/2,OH*.35,OW/2,OH/2,OH*.8);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.28)");ctx.fillStyle=v;ctx.fillRect(0,0,OW,OH);
+}
+function wrap(text,maxW){const out=[];let line="";for(const w of text.split(/\s+/)){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
+function caption(text,a,rise){
+  if(a<=0||!text)return;
+  ctx.save();ctx.globalAlpha=a;ctx.font='700 54px Kalam,sans-serif';
+  const lines=wrap(text,OW-240),lh=62,h=lines.length*lh+46,w=Math.max(...lines.map(l=>ctx.measureText(l).width))+90,x=(OW-w)/2,y=OH-h-80+rise;
+  ctx.fillStyle="rgba(255,255,255,.94)";ctx.beginPath();ctx.roundRect(x,y,w,h,38);ctx.fill();
+  ctx.fillStyle="#ef6f8f";ctx.beginPath();ctx.roundRect(x,y,16,h,8);ctx.fill();
+  ctx.fillStyle="#2b3a55";ctx.textAlign="center";ctx.textBaseline="middle";
+  lines.forEach((l,i)=>ctx.fillText(l,OW/2+6,y+23+lh/2+i*lh));ctx.restore();
+}
+function endcard(a){
+  if(a<=0)return;
+  ctx.save();ctx.globalAlpha=a;
+  ctx.font='400 44px Kalam,sans-serif';const sl=wrap(sloganV(),OW-160);
+  const bh=200+sl.length*52;ctx.fillStyle="rgba(43,58,85,.92)";ctx.fillRect(0,OH-bh,OW,bh);
+  ctx.fillStyle="#ef6f8f";ctx.fillRect(0,OH-bh,OW,8);
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";
+  let fs=100;ctx.font=`400 ${fs}px "Luckiest Guy",sans-serif`;while(ctx.measureText(nameV()).width>OW-120&&fs>40){fs-=4;ctx.font=`400 ${fs}px "Luckiest Guy",sans-serif`}
+  ctx.fillText(nameV(),OW/2,OH-bh+98);
+  ctx.font='400 44px Kalam,sans-serif';ctx.fillStyle="#ffc2d0";sl.forEach((l,i)=>ctx.fillText(l,OW/2,OH-bh+170+i*52));
+  ctx.restore();
+}
+function glint(u){
+  if(u<=0||u>=1)return;const x=-300+u*(OW+600);
+  ctx.save();ctx.globalCompositeOperation="lighter";const g=ctx.createLinearGradient(x-160,0,x+160,0);
+  g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(255,255,255,.22)");g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=g;ctx.setTransform(1,0,-.35,1,0,0);ctx.fillRect(x-160+OH*.175,0,320,OH);ctx.restore();
+}
+const SP=Array.from({length:16},(_,i)=>({x:.25+.5*((i*37)%16)/16,y:.22+.45*((i*53)%16)/16,p:i*1.7,s:16+(i*7)%14}));
+function sparkle(t,a){
+  if(a<=0)return;ctx.save();ctx.globalAlpha=a;
+  const g=ctx.createRadialGradient(OW/2,OH*.45,20,OW/2,OH*.45,OW*.45);g.addColorStop(0,`rgba(255,244,214,${.28+.1*Math.sin(t*5)})`);g.addColorStop(1,"rgba(255,244,214,0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,OW,OH);ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.lineCap="round";
+  for(const s of SP){const r=s.s*Math.max(0,Math.sin(t*4+s.p));if(r<2)continue;const x=s.x*OW,y=s.y*OH;
+    ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke()}
+  ctx.restore();
+}
+const fontsReady=Promise.all(['700 54px Kalam','400 44px Kalam','100px "Luckiest Guy"'].map(f=>document.fonts.load(f))).catch(()=>{}).then(()=>{if(img&&!busy)still()});
+function fullTransform(){const F=FULL(),s=OW/F.vw;return{F,s}}
+function still(){
+  cancelAnimationFrame(raf);if(!img)return;view(FULL());
+  const{F,s}=fullTransform();
+  shots.forEach((sh,i)=>{
+    const x=OW/2+(sh.x*img.width-F.cx)*s,y=OH/2+(sh.y*img.height-F.cy)*s;
+    const vw=Math.max(Math.min(img.width,img.height*AR)/sh.zoom,img.width*.22)*s,vh=vw/AR;
+    ctx.save();ctx.strokeStyle="rgba(239,111,143,.9)";ctx.lineWidth=4;ctx.setLineDash([14,10]);ctx.strokeRect(x-vw/2,y-vh/2,vw,vh);ctx.setLineDash([]);
+    ctx.fillStyle="#ef6f8f";ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.fill();ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font='400 34px "Luckiest Guy",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(i+1),x,y+2);ctx.restore();
+  });
+}
+function backToEdit(force){
+  if(busy)return;
+  const st=$("stage");if(force||st.classList.contains("done")){st.classList.remove("done");$("vid").pause();$("dl").hidden=true}
+  st.classList.toggle("pick",!!img);still();
+}
+
+/* ---------- shots ---------- */
+cv.addEventListener("click",e=>{
+  if(!img||busy||$("stage").classList.contains("done"))return;
+  if(shots.length>=MAXS){say(`You can add up to ${MAXS} shots. Remove one to add another.`,1);return}
+  const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*OW,py=(e.clientY-r.top)/r.height*OH;
+  const{F,s}=fullTransform(),ix=F.cx+(px-OW/2)/s,iy=F.cy+(py-OH/2)/s;
+  if(ix<0||iy<0||ix>img.width||iy>img.height)return;
+  shots.push({x:ix/img.width,y:iy/img.height,zoom:2.1,caption:""});
+  renderShots();still();renderCredits();status();
+  const inp=$("cap"+(shots.length-1));if(inp)inp.focus({preventScroll:true});
+});
+function renderShots(){
+  const box=$("shots");box.textContent="";
+  if(!shots.length){const d=document.createElement("div");d.className="empty";d.textContent=img?"No shots yet. Tap a part of your design on the picture.":"Upload a picture first.";box.append(d);return}
+  shots.forEach((sh,i)=>{
+    const row=document.createElement("div");row.className="shot";
+    const n=document.createElement("span");n.className="num";n.textContent=i+1;
+    const inp=document.createElement("input");inp.type="text";inp.id="cap"+i;inp.maxLength=60;inp.autocomplete="off";inp.placeholder=`Caption for shot ${i+1}`;inp.value=sh.caption;inp.setAttribute("aria-label",`Caption for shot ${i+1}`);
+    inp.oninput=()=>{sh.caption=inp.value.trim();backToEdit()};
+    const x=document.createElement("button");x.className="x";x.textContent="Remove";x.onclick=()=>{if(busy)return;shots.splice(i,1);renderShots();backToEdit(true);renderCredits();status()};
+    const zr=document.createElement("div");zr.className="zrow";
+    const zl=document.createElement("label");zl.htmlFor="z"+i;zl.textContent="Zoom";zl.style.margin="0";
+    const z=document.createElement("select");z.id="z"+i;z.innerHTML=ZOOMS.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");z.value=String(sh.zoom);
+    z.onchange=()=>{sh.zoom=+z.value;backToEdit(true)};
+    zr.append(zl,z,x);row.append(n,inp,zr);box.append(row);
+  });
+}
+renderShots();
+
+/* ---------- timeline and recording ---------- */
+const ss=x=>x*x*(3-2*x);
+function timeline(p){
+  const F=FULL(),base=Math.min(img.width,img.height*AR),K=[],caps=[],fx=[];
+  K.push({t:0,...F},{t:.4,...F},{t:2.8,cx:F.cx,cy:F.cy,vw:F.vw*.93});
+  caps.push({a:.4,b:2.7,text:p.hook});
+  let t=2.8;
+  p.shots.forEach((s,i)=>{
+    const vw=Math.max(base/s.zoom,img.width*.22),c={cx:s.x*img.width,cy:s.y*img.height};
+    K.push({t:t+1.0,...c,vw},{t:t+3.4,...c,vw:vw*.92});
+    caps.push({a:t+.9,b:t+3.3,text:s.caption});
+    fx.push({kind:i===p.shots.length-1?"spark":"glint",a:t+1.0,b:t+3.4});
+    t+=3.4;
+  });
+  K.push({t:t+1.3,...F},{t:t+5,...F});
+  return{K,caps,fx,end:t+1.5,dur:t+5};
+}
+function camAt(K,t){for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<=b.t){const u=ss(Math.max(0,(t-a.t)/(b.t-a.t)));return{cx:a.cx+(b.cx-a.cx)*u,cy:a.cy+(b.cy-a.cy)*u,vw:a.vw+(b.vw-a.vw)*u}}}return K[K.length-1]}
+function frame(T,t){
+  view(camAt(T.K,t));
+  for(const f of T.fx)if(t>f.a&&t<f.b){if(f.kind==="glint")glint((t-f.a)/1.3);else sparkle(t,Math.min(1,(t-f.a)/.4,(f.b-t)/.4))}
+  for(const c of T.caps)if(t>=c.a&&t<=c.b){const a=Math.min(1,(t-c.a)/.3,(c.b-t)/.3);caption(c.text,a,(1-Math.min(1,(t-c.a)/.3))*30)}
+  if(t>T.end)endcard(Math.min(1,(t-T.end)/.6));
+  const fade=Math.max(t<.5?1-t/.5:0,t>T.dur-.6?(t-(T.dur-.6))/.6:0);
+  if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade})`;ctx.fillRect(0,0,OW,OH)}
+}
+
+/* ---------- record ---------- */
+function record(T){
+  return new Promise((res,rej)=>{
+    const types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+    const mime=window.MediaRecorder&&types.find(m=>MediaRecorder.isTypeSupported(m));
+    if(!mime||!cv.captureStream){rej(new Error("norec"));return}
+    videoExt=mime.includes("mp4")?"mp4":"webm";
+    const mr=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:6e6}),parts=[];
+    mr.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    mr.onstop=()=>res(new Blob(parts,{type:mime.split(";")[0]}));
+    mr.onerror=()=>rej(new Error("rec"));
+    cancelAnimationFrame(raf);mr.start(250);const st=performance.now();
+    const loop=n=>{const t=(n-st)/1000;frame(T,Math.min(t,T.dur));$("bar").style.width=Math.min(100,t/T.dur*100)+"%";
+      if(t<T.dur)raf=requestAnimationFrame(loop);else{mr.stop();$("bar").style.width="0"}};
+    raf=requestAnimationFrame(loop);
+  });
+}
+
+
+$("go").onclick=async()=>{
+  if(busy||!ready())return;
+  if(!(window.MediaRecorder&&cv.captureStream)){say("This browser can't record video. Please use Chrome or Edge.",1);return}
+  busy=true;renderCredits();$("dl").hidden=true;$("stage").classList.remove("done","pick");$("vid").pause();
+  await fontsReady;
+  const T=timeline({hook:hookV(),shots:shots.map(s=>({...s}))});
+  say(`Recording your ad… keep this tab open (${Math.round(T.dur)} s).`);
+  try{videoBlob=await record(T)}catch(e){busy=false;say("Recording failed. Please try again in Chrome or Edge.",1);backToEdit(true);renderCredits();return}
+  if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(videoBlob);
+  const v=$("vid");v.src=videoUrl;$("stage").classList.add("done");v.play().catch(()=>{});
+  $("dl").hidden=false;busy=false;renderCredits();
+  say("Your ad is ready! Download it now, or change your shots and generate again.");
+};
+$("dl").onclick=()=>{
+  if(!videoUrl)return;
+  const base=nameV().replace(/[^\p{L}\p{N} -]/gu,"").trim().replace(/\s+/g,"-").slice(0,40)||"my";
+  const a=document.createElement("a");a.href=videoUrl;a.download=`${base}-ad.${videoExt}`;document.body.append(a);a.click();a.remove();
+};
+onType();
+}
+</script>
+</body>
+</html>
